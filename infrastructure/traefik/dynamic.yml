@@ -1,0 +1,32 @@
+﻿http:
+  routers:
+    auth-router:
+      rule: "PathPrefix(`/auth`)"
+      entryPoints:
+        - web
+      middlewares:
+        - auth-strip
+      service: auth-service
+
+    api-router:
+      rule: "PathPrefix(`/api`)"
+      entryPoints:
+        - web
+      service: api-service
+
+  middlewares:
+    auth-strip:
+      stripPrefix:
+        prefixes:
+          - "/auth"
+
+  services:
+    auth-service:
+      loadBalancer:
+        servers:
+          - url: "http://numo-auth:8000"
+
+    api-service:
+      loadBalancer:
+        servers:
+          - url: "http://numo-api:8001"

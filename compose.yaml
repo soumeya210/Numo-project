@@ -1,0 +1,43 @@
+﻿services:
+
+  auth-service:
+    build:
+      context: ./backend/auth_service
+    container_name: numo-auth
+    env_file:
+      - ./backend/auth_service/.env
+    environment:
+      DB_HOST: host.docker.internal
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,auth-service,api-service,numo-auth,numo-api,host.docker.internal"
+    restart: unless-stopped
+    networks:
+      - numo-network
+
+  api-service:
+    build:
+      context: ./backend/api_service
+    container_name: numo-api
+    env_file:
+      - ./backend/api_service/.env
+    environment:
+      DB_HOST: host.docker.internal
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,auth-service,api-service,numo-auth,numo-api,host.docker.internal"
+      CELERY_BROKER_URL: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@numo-rabbitmq:5672//"
+    restart: unless-stopped
+    networks:
+      - numo-network
+
+  worker-service:
+    build:
+      context: ./backend/worker_service
+    container_name: numo-worker
+    environment:
+      CELERY_BROKER_URL: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@numo-rabbitmq:5672//"
+    restart: unless-stopped
+    networks:
+      - numo-network
+
+networks:
+  numo-network:
+    external: true
+    name: numo-network
