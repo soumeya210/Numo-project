@@ -84,22 +84,24 @@ GET /children/1/
 
 The system defines four roles:
 
-- parent
-- educator
-- admin
-- system_admin
+- `parent`
+- `educator`
+- `admin`
+- `system_admin`
 
 ### General permission rules
 
 | Permission class | Read access | Write access |
 |---|---|---|
-| CanManageAuthorizedPersons | All four roles | admin, parent, system_admin |
-| IsAdminEducatorOrParentReadOnly | All four roles | admin, educator |
+| CanManageAuthorizedPersons | admin, educator, parent, system_admin | admin, parent, system_admin |
+| IsAdminEducatorOrParentReadOnly | admin, educator, parent, system_admin | admin, educator |
 | IsAdminOrEducator | admin, educator, system_admin | admin, educator, system_admin |
-| IsAdminOrEducatorOrReadOnly | All four roles | admin, educator |
+| IsAdminOrEducatorOrReadOnly | admin, educator, parent, system_admin | admin, educator |
 | IsAdminOrSystemAdminOrReadOnly | All four roles | admin, system_admin |
+| CanAccessPayments | admin, system_admin, parent | admin, system_admin |
 
 Read operations include GET, HEAD and OPTIONS.
+
 Write operations include POST, PUT, PATCH and DELETE.
 
 ### Resource-specific permissions
@@ -116,23 +118,29 @@ Write operations include POST, PUT, PATCH and DELETE.
 | Authorized Persons | CanManageAuthorizedPersons |
 | Groups | IsAdminOrSystemAdminOrReadOnly |
 | Menus | IsAdminOrSystemAdminOrReadOnly |
-| Payments | IsAdminOrSystemAdminOrReadOnly |
-| Payment Transactions | IsAdminOrSystemAdminOrReadOnly |
+| Payments | CanAccessPayments |
+| Payment Transactions | CanAccessPayments |
 | Media | IsAdminEducatorOrParentReadOnly |
 | Creches | IsAuthenticated |
-| Absence Requests | IsAuthenticated, with additional role checks |
+| Absence Requests | IsAuthenticated, with additional role and ownership checks |
+
+Activities are accessible to administrators, educators and system administrators. System administrators have global access, while administrators and educators are restricted to their own crèche.
+
+Payment access is restricted to parents, administrators and system administrators for reading. Only administrators and system administrators can create, update or delete payment records.
 
 ## 6. Data Access and Isolation
 
-The API applies additional queryset and ownership checks:
+The API applies additional queryset filtering and ownership checks:
 
 - Parents can access records associated with their own children through the ChildGuardians relationship.
-- Admins and educators are restricted to their assigned creche.
-- Parents can see only the creches associated with their own children, while system administrators can see all creches.
-- System administrators have global access where the relevant view and permission class allow it.
+- Administrators and educators are restricted to records belonging to their assigned crèche where applicable.
+- Parents can see only the crèches associated with their own children.
+- System administrators have global access where the relevant view permits it.
+- System administrators can access all activities and crèches.
 - Parents and educators only see published announcements.
 - Parents can see groups associated with their own children.
-- Creation of childcare records checks the child's creche where applicable.
+- Creation of childcare records checks the child's crèche where applicable.
+- Payment records are filtered according to the user's role and child ownership.
 
 ## 7. Absence Request Workflow
 
@@ -196,15 +204,11 @@ Unauthenticated requests are rejected by the API.
 - Creche ownership is checked for relevant operations.
 - Secret keys and database credentials must be stored in environment variables and must not be committed to Git.
 
-## 10. Items to Review
+## 10. Known Limitations
 
-The following behaviors exist in the current implementation and should be reviewed:
+The current absence request endpoint requires `parent_email` in the request body, even for parents whose email address is already available in the JWT token.
 
-1. The Activities view has queryset logic for system_admin, but its permission class currently allows only admin and educator.
-2. The Creches endpoint currently allows every authenticated user to list all creches.
-3. The absence endpoint currently requires parent_email in the request, including for parents, although a parent's email is subsequently taken from the JWT.
-
-These points should be reviewed before the final production deployment.
+The worker currently simulates notification processing by logging the request. It does not send a real email or persist an absence record.
 
 ## 11. Conclusion
 
