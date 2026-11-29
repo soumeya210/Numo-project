@@ -26,7 +26,11 @@ using a microservices architecture.
 
 ## Team
 
-University project - Team of 2 students.
+University project - Team of 3 students.
+
+Tchoulak soumeya.
+Bounoua serine.
+zeghlache lina.
 
 ## Database
 
