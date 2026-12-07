@@ -22,7 +22,7 @@
     environment:
       DB_HOST: host.docker.internal
       DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,auth-service,api-service,numo-auth,numo-api,host.docker.internal"
-      CELERY_BROKER_URL: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@numo-rabbitmq:5672//"
+      CELERY_BROKER_URL: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@${RABBITMQ_HOST}:5672//"
     restart: unless-stopped
     networks:
       - numo-network
